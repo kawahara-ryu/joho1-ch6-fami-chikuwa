@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ファミちくわスタジアム'27 〜クロス集計＆仮説検定＆モデル化で日本一！〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- 上部：ファミスタ風 8-bit 電光スコアボード HUD -->
+    <header class="fc-scoreboard">
+        <div class="sb-teams">
+            <span class="sb-pill sb-home">CHIKUWA <strong id="sb-home-score">0</strong></span>
+            <span class="sb-vs">-</span>
+            <span class="sb-pill sb-away"><strong id="sb-away-score">0</strong> BROCCOLI</span>
+        </div>
+        <div class="sb-stats">
+            <div class="sb-cell"><span>INN</span><strong id="sb-inning">PRE</strong></div>
+            <div class="sb-cell sb-lamps">
+                <span>B-S-O</span>
+                <div class="lamp-row">
+                    <i class="lamp g" id="lamp-b1"></i><i class="lamp g" id="lamp-b2"></i><i class="lamp g" id="lamp-b3"></i>
+                    <i class="lamp y" id="lamp-s1"></i><i class="lamp y" id="lamp-s2"></i>
+                    <i class="lamp r" id="lamp-o1"></i><i class="lamp r" id="lamp-o2"></i>
+                </div>
+            </div>
+            <div class="sb-cell"><span>SCORE</span><strong id="sb-pts">0000</strong></div>
+        </div>
+        <div class="sb-actions">
+            <button type="button" id="btn-guide-toggle" class="sb-btn is-guide-on" onclick="toggleGuide()">🧭 ガイド: ON</button>
+            <button type="button" class="sb-btn" onclick="openTora()">📘 虎の巻</button>
+            <button type="button" class="sb-btn" onclick="jumpToInning(4)">📝 演習</button>
+            <button type="button" id="btn-audio" class="sb-btn" onclick="toggleAudio()">🔇 消音</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <!-- ===================== タイトル画面 ===================== -->
+        <section id="screen-title" class="screen active">
+            <div class="fc-win title-win">
+                <div class="fc-tag-row">
+                    <span class="fc-badge">高校情報I・第6章 体験ラボ</span>
+                    <span class="fc-badge pink">8-BIT RETRO STADIUM</span>
+                </div>
+                <h1>⚾ ファミちくわスタジアム'27</h1>
+                <p class="fc-sublead">データ采配で4イニング突破！<strong>クロス集計・モデル化・仮説検定</strong>で日本一を目指せ！</p>
+
+                <div class="banner-frame">
+                    <img src="./hero_banner.jpg" alt="虚無ちくわ監督と爆睡一匹狼エースのレトロ球場バナー" class="hero-img">
+                </div>
+
+                <div class="fc-mutter">
+                    <span class="mutter-speaker">🥒 虚無ちくわ監督：</span>
+                    <span>「時給1,100円で日本一にしろと言われたちく…カンじゃなくてデータでパパッと勝って寝るちく…」</span>
+                </div>
+
+                <!-- ドラクエ風 黒地白二重枠 4コマンド窓 -->
+                <div class="fc-cmd-box">
+                    <button type="button" id="btn-start" class="fc-cmd-btn primary lego-pulse-guide" onclick="startGame()">▶ プレイボール！</button>
+                    <button type="button" class="fc-cmd-btn" onclick="openTora()">📘 虎の巻（公式＆罠）</button>
+                    <button type="button" class="fc-cmd-btn" onclick="startAndJump(4)">📝 共通テスト演習(6問)</button>
+                    <button type="button" class="fc-cmd-btn" onclick="startAndJump(3)">🔥 仮説検定から挑む</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== プレイ画面 ===================== -->
+        <section id="screen-play" class="screen">
+            <!-- 上段：16-bit 野球場 Canvas ＋ 監督4表情ウィンドウ -->
+            <div class="stadium-top">
+                <div class="field-wrap">
+                    <canvas id="field-canvas" width="560" height="210"></canvas>
+                    <div class="field-banner" id="field-banner">PLAY BALL! 1回表：データ表を見抜いちく！</div>
+                </div>
+                <div class="coach-card">
+                    <div class="coach-head">
+                        <canvas id="coach-canvas" width="64" height="64"></canvas>
+                        <div>
+                            <div class="coach-name">虚無ちくわ監督</div>
+                            <div class="coach-mood" id="coach-mood-label">😐 通常采配</div>
+                        </div>
+                    </div>
+                    <p class="coach-msg" id="coach-msg">「まずは単純集計だけ見て騙されないように、投手別のクロス集計を開くちく！」</p>
+                    <div class="mood-mini-bar">
+                        <button type="button" class="mood-chip" data-mood="normal">通常</button>
+                        <button type="button" class="mood-chip" data-mood="doya">ドヤ</button>
+                        <button type="button" class="mood-chip" data-mood="kyomu">虚無</button>
+                        <button type="button" class="mood-chip" data-mood="sleep">爆睡</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- イニング選択タブ（ロックマン風・自由挑戦＋進捗バッジ） -->
+            <nav class="inning-tabs" aria-label="イニング切替">
+                <button type="button" class="inn-tab active" data-inn="1" onclick="jumpToInning(1)">1回表 クロス集計 <span class="chk" id="chk-inn1"></span></button>
+                <button type="button" class="inn-tab" data-inn="2" onclick="jumpToInning(2)">2回表 モデル＆乱数 <span class="chk" id="chk-inn2"></span></button>
+                <button type="button" class="inn-tab" data-inn="3" onclick="jumpToInning(3)">3回表 仮説検定 <span class="chk" id="chk-inn3"></span></button>
+                <button type="button" class="inn-tab" data-inn="4" onclick="jumpToInning(4)">4回表 実戦演習(6問) <span class="chk" id="chk-inn4"></span></button>
+            </nav>
+
+            <!-- ========== 1回表：クロス集計＆シンプソンのパラドックス ========== -->
+            <div id="inn-panel-1" class="fc-win inn-panel active">
+                <div class="panel-title-row">
+                    <h2>📊 1回表：クロス集計 ＆ シンプソンのパラドックス</h2>
+                    <span class="mission-pill" id="pill-inn1">未クリア</span>
+                </div>
+                <p class="fc-lead">今日の相手先発は <strong>左腕ブロッコリー投手</strong>！まずは表を切り替えて、本当に強い代打を選べ！</p>
+
+                <div class="guide-bar" id="guide-inn1">
+                    <div class="guide-row">
+                        <span class="guide-step-badge" id="guide-step-1">STEP 1 / 3</span>
+                        <span class="guide-text" id="guide-text-1">👉 まずは「🔀 クロス集計（投手左右別）」ボタンを押して隠れた打率を見よう！</span>
+                        <button type="button" class="guide-hint-btn" onclick="toggleHint(1)">💡 やり方ヒント</button>
+                    </div>
+                    <div class="guide-hint-body" id="hint-body-1" style="display:none;">
+                        1.「🔀 クロス集計」を押すと、右投手・左投手ごとの打率が表に出るよ。<br>
+                        2. 今日の相手は<strong>左腕</strong>だから、<strong>対左投手</strong>の列で打率が高い選手を選ぼう！<br>
+                        3. 下の表は横の合計が16なので、<code>16 - 5 - 3</code> で※を計算しよう。
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <button type="button" id="btn-tab-simple" class="fc-toggle active" onclick="setTableMode('simple')">📋 単純集計（全体のみ）</button>
+                    <button type="button" id="btn-tab-cross" class="fc-toggle" onclick="setTableMode('cross')">🔀 クロス集計（投手左右別）</button>
+                </div>
+
+                <div class="table-wrap" id="inn1-table-wrap"></div>
+
+                <div class="sub-box" id="inn1-simpson-box">
+                    <div class="sub-q">① 対「左腕ブロッコリー投手」に送る代打はどっち？</div>
+                    <div class="fc-cmd-box two-col">
+                        <button type="button" class="fc-cmd-btn" id="btn-pick-a" onclick="pickBatter('A')">▶ 選手A（ちくわ）全体.300</button>
+                        <button type="button" class="fc-cmd-btn" id="btn-pick-b" onclick="pickBatter('B')">▶ 選手B（おにぎり）全体.260</button>
+                    </div>
+                    <div class="feedback-line" id="fb-simpson"></div>
+                </div>
+
+                <div class="sub-box">
+                    <div class="sub-q">②【文科省サンプル型】決勝進出16チームのクロス集計表：<strong>※</strong> に入る数は？</div>
+                    <div class="table-wrap">
+                        <table class="data-tbl">
+                            <thead><tr><th>反則回数区分</th><th>Q1未満</th><th>Q1〜Q3</th><th>Q3超え</th><th>計</th></tr></thead>
+                            <tbody>
+                                <tr><td>決勝進出チーム</td><td>5</td><td class="cell-blank">※</td><td>3</td><td><strong>16</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="choice-strip" id="inn1-blank-choices">
+                        <button type="button" class="fc-mini-ans" onclick="answerBlank(6)">6</button>
+                        <button type="button" class="fc-mini-ans" onclick="answerBlank(8)">8</button>
+                        <button type="button" class="fc-mini-ans" onclick="answerBlank(9)">9</button>
+                        <button type="button" class="fc-mini-ans" onclick="answerBlank(11)">11</button>
+                    </div>
+                    <div class="feedback-line" id="fb-blank"></div>
+                </div>
+
+                <div class="panel-foot">
+                    <button type="button" id="btn-next-inn2" class="fc-cmd-btn primary" onclick="jumpToInning(2)">▶ 2回表（モデル化＆乱数）へ</button>
+                </div>
+            </div>
+
+            <!-- ========== 2回表：モデル化と乱数シミュレーション ========== -->
+            <div id="inn-panel-2" class="fc-win inn-panel">
+                <div class="panel-title-row">
+                    <h2>🎲 2回表：モデル化（単純化） ＆ 乱数シミュレーション</h2>
+                    <span class="mission-pill" id="pill-inn2">未クリア</span>
+                </div>
+                <p class="fc-lead">野球のヒット予測モデルを作るぞ！<strong>必要な3つだけタップして採用</strong>し、ノイズは除外しよう。</p>
+
+                <div class="guide-bar" id="guide-inn2">
+                    <div class="guide-row">
+                        <span class="guide-step-badge" id="guide-step-2">STEP 1 / 2</span>
+                        <span class="guide-text" id="guide-text-2">👉 6枚のカードから「ヒット予測に本当に必要な3つ」をタップして採用しよう！</span>
+                        <button type="button" class="guide-hint-btn" onclick="toggleHint(2)">💡 やり方ヒント</button>
+                    </div>
+                    <div class="guide-hint-body" id="hint-body-2" style="display:none;">
+                        1.「過去の打率」「乱数」「出塁判定ルール」の3つが予測モデルに必要な本質要素だよ。<br>
+                        2. 靴ひもの色や晩ごはんは結果に関係ないノイズだから、単純化のために除外！<br>
+                        3. 最後にスライダーで打率を調整して「⚾ 乱数で10打席シミュレーション実行！」を押そう。
+                    </div>
+                </div>
+
+                <svg viewBox="0 0 540 94" role="img" aria-label="モデル化（単純化）プロセス図" style="width:100%;max-width:540px;height:auto;display:block;margin:6px auto 10px;background:#0B1224;border:1.5px solid #334155;border-radius:10px;">
+                    <rect x="14" y="18" width="142" height="58" rx="8" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                    <text x="85" y="42" font-size="12" font-weight="900" fill="#FFFFFF" text-anchor="middle">現実の試合データ</text>
+                    <text x="85" y="60" font-size="10" fill="#94A3B8" text-anchor="middle">打率・靴色・晩飯・応援…</text>
+                    <line x1="158" y1="47" x2="190" y2="47" stroke="#FACC15" stroke-width="3"/>
+                    <polygon points="188,41 200,47 188,53" fill="#FACC15"/>
+                    <rect x="202" y="18" width="136" height="58" rx="8" fill="#0A145A" stroke="#FACC15" stroke-width="2"/>
+                    <text x="270" y="40" font-size="11.5" font-weight="900" fill="#FEF08A" text-anchor="middle">単純化フィルター</text>
+                    <text x="270" y="56" font-size="9.5" fill="#86EFAC" text-anchor="middle">○ 本質3つ採用</text>
+                    <text x="270" y="69" font-size="9.5" fill="#FCA5A5" text-anchor="middle">× ノイズ除外</text>
+                    <line x1="340" y1="47" x2="372" y2="47" stroke="#22C55E" stroke-width="3"/>
+                    <polygon points="370,41 382,47 370,53" fill="#22C55E"/>
+                    <rect x="384" y="18" width="142" height="58" rx="8" fill="#052E16" stroke="#22C55E" stroke-width="1.8"/>
+                    <text x="455" y="42" font-size="12" font-weight="900" fill="#86EFAC" text-anchor="middle">ヒット予測モデル</text>
+                    <text x="455" y="60" font-size="10" fill="#CBD5E1" text-anchor="middle">乱数で試行(誤差あり)</text>
+                </svg>
+
+                <div class="factor-grid" id="factor-grid"></div>
+                <div class="feedback-line" id="fb-model"></div>
+
+                <div class="sub-box">
+                    <div class="sub-q">🧪 乱数 <code>r</code>（0≦r＜1）区間テスト：打率スライダーを動かして10打席試そう！</div>
+                    <div class="slider-row">
+                        <label for="rate-slider">想定打率 p: <strong id="rate-val">0.25</strong></label>
+                        <input id="rate-slider" type="range" min="10" max="50" step="5" value="25" oninput="updateRateBar()">
+                    </div>
+                    <div class="prob-bar">
+                        <div class="prob-hit" id="prob-hit-seg" style="width:25%;">ヒット (0≦r＜0.25)</div>
+                        <div class="prob-out" id="prob-out-seg" style="width:75%;">アウト (0.25≦r＜1)</div>
+                    </div>
+                    <button type="button" id="btn-sim-10" class="fc-cmd-btn primary" style="margin-top:10px; width:100%;" onclick="runTenAtBats()">⚾ 乱数で10打席シミュレーション実行！</button>
+                    <div class="sim-log" id="sim-10-log">まだ投球していません。ボタンを押すと乱数 0.00〜0.99 を10回引きます！</div>
+                </div>
+
+                <div class="panel-foot">
+                    <button type="button" class="fc-cmd-btn" onclick="jumpToInning(1)">◀ 1回表</button>
+                    <button type="button" id="btn-next-inn3" class="fc-cmd-btn primary" onclick="jumpToInning(3)">▶ 3回表（仮説検定）へ</button>
+                </div>
+            </div>
+
+            <!-- ========== 3回表：仮説検定 ＆ F1レース風 p値タコメーター ========== -->
+            <div id="inn-panel-3" class="fc-win inn-panel">
+                <div class="panel-title-row">
+                    <h2>🔥 3回表：仮説検定 ＆ F1レース風 p値タコメーター</h2>
+                    <span class="mission-pill" id="pill-inn3">未クリア</span>
+                </div>
+                <p class="fc-lead">帰無仮説 H<sub>0</sub>：「普段通り <strong>打率 p = 0.25</strong> と変わらない（ただの偶然）」／有意水準 <strong id="lead-alpha">5%</strong></p>
+
+                <div class="guide-bar" id="guide-inn3">
+                    <div class="guide-row">
+                        <span class="guide-step-badge" id="guide-step-3">STEP 1 / 4</span>
+                        <span class="guide-text" id="guide-text-3">👉 Case A のまま「🔥 1000回試行スタート！」を押して p値を測ろう！</span>
+                        <button type="button" class="guide-hint-btn" onclick="toggleHint(3)">💡 やり方ヒント</button>
+                    </div>
+                    <div class="guide-hint-body" id="hint-body-3" style="display:none;">
+                        1.「🔥 1000回試行スタート！」を押すと、ただの偶然（打率0.25）で起きる分布が出るよ。<br>
+                        2. 下のタコメーターで <strong>p値が「5%壁」より左（5%未満）</strong> なら「棄却する」、<strong>右（5%以上）</strong> なら「棄却できない」！<br>
+                        3. Case A を判定したら、上の「Case B」に切り替えて同じようにもう一度判定しよう。
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <button type="button" id="btn-case-a" class="fc-toggle active" onclick="selectHypCase('A')">Case A: 新ちくわバット（10打数6安打）<span id="chk-case-a"></span></button>
+                    <button type="button" id="btn-case-b" class="fc-toggle" onclick="selectHypCase('B')">Case B: 普通バット（10打数4安打）<span id="chk-case-b"></span></button>
+                </div>
+
+                <div class="alpha-row">
+                    <span class="alpha-lbl">🎚️ 有意水準 α：</span>
+                    <button type="button" id="btn-alpha-5" class="fc-toggle active" onclick="setAlpha(5)">5%（標準）</button>
+                    <button type="button" id="btn-alpha-1" class="fc-toggle" onclick="setAlpha(1)">1%（厳格）</button>
+                    <span class="alpha-badge" id="alpha-boundary-badge">境界体験: 未挑戦</span>
+                </div>
+
+                <div class="sub-box">
+                    <div class="hyp-top-row">
+                        <div id="hyp-desc"><strong>Case A</strong>：新ちくわバットで10打席中 <strong>6安打</strong>！これって本当に偶然か？</div>
+                        <button type="button" id="btn-run-mc" class="fc-cmd-btn primary" onclick="runMonteCarlo()">🔥 1000回試行スタート！</button>
+                    </div>
+
+                    <div class="hist-wrap">
+                        <canvas id="hist-canvas" width="560" height="170"></canvas>
+                    </div>
+
+                    <!-- F1レース風 8-bit p値タコメーター -->
+                    <div class="tacho-box">
+                        <div class="tacho-head">
+                            <span>🏁 p値タコメーター（赤ゾーン &lt; <span id="tacho-alpha-lbl">5%</span> ＝ 棄却！）</span>
+                            <strong id="tacho-readout">未計測</strong>
+                        </div>
+                        <div class="tacho-track">
+                            <div class="tacho-limit" id="tacho-limit" style="left:10%;" title="有意水準ライン"><span id="tacho-limit-lbl">5%</span></div>
+                            <div class="tacho-fill" id="tacho-fill" style="width:0%;"></div>
+                        </div>
+                        <div class="tacho-scale">
+                            <span style="left:0%; transform:none;">0%</span>
+                            <span id="tacho-wall-lbl" style="left:10%; color:#FF2E93;">5%壁</span>
+                            <span style="left:30%;">15%</span>
+                            <span style="left:50%;">25%</span>
+                            <span style="left:70%;">35%</span>
+                            <span style="right:0%; left:auto; transform:none;">50%+</span>
+                        </div>
+                        <div class="tacho-meta" id="tacho-meta">理論厳密p値と1000回シミュレーション頻度をここに表示します。</div>
+                        <div class="mc-history" id="mc-history"></div>
+                    </div>
+
+                    <div class="fc-cmd-box two-col" id="hyp-judge-box" style="margin-top:10px;">
+                        <button type="button" class="fc-cmd-btn" id="btn-judge-reject" onclick="judgeHyp('reject')">🚨 帰無仮説を棄却する（偶然じゃない！）</button>
+                        <button type="button" class="fc-cmd-btn" id="btn-judge-keep" onclick="judgeHyp('keep')">🤷 棄却できない（偶然の範囲内）</button>
+                    </div>
+                    <div class="feedback-line" id="fb-hyp"></div>
+                </div>
+
+                <div class="panel-foot">
+                    <button type="button" class="fc-cmd-btn" onclick="jumpToInning(2)">◀ 2回表</button>
+                    <button type="button" id="btn-next-inn4" class="fc-cmd-btn primary" onclick="jumpToInning(4)">▶ 4回表（共通テスト演習）へ</button>
+                </div>
+            </div>
+
+            <!-- ========== 4回表：共通テスト実戦演習（全6問＋完全復習） ========== -->
+            <div id="inn-panel-4" class="fc-win inn-panel">
+                <div class="panel-title-row">
+                    <h2>📝 4回表：共通テスト実戦演習（全6問・完全復習）</h2>
+                    <span class="mission-pill" id="pill-inn4">0 / 6 問</span>
+                </div>
+                <p class="quiz-guide-note">💡 右端の「✂️」を押すと選択肢に斜線を引いて消去法が使えます（本番同様に選択肢は毎回シャッフル）。</p>
+                <div id="quiz-area"></div>
+                <div class="panel-foot" style="flex-wrap:wrap; gap:8px;">
+                    <button type="button" class="fc-cmd-btn" onclick="jumpToInning(3)">◀ 3回表</button>
+                    <button type="button" class="fc-cmd-btn" id="btn-retry-wrong" style="display:none;" onclick="retryWrongQuizzes()">🔁 間違えた問題だけ再挑戦</button>
+                    <button type="button" class="fc-cmd-btn primary" id="btn-finish-game" onclick="showClearScreen()">🏆 日本一！結果＆あいことば</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== クリア画面 ===================== -->
+        <section id="screen-clear" class="screen">
+            <div class="fc-win clear-win">
+                <div class="fc-tag-row">
+                    <span class="fc-badge">CHAMPIONSHIP RESULT</span>
+                    <span class="fc-badge pink" id="clear-rank-badge">RANK: S</span>
+                </div>
+                <h2>🏆 日本一達成！！（でも虚無顔ちく…）</h2>
+
+                <div class="banner-frame">
+                    <img src="./clear_banner.jpg" alt="虚無ちくわ監督と一匹狼エースの脱力優勝祝賀バナー" class="hero-img">
+                </div>
+
+                <div class="clear-stats-grid" id="clear-stats-grid"></div>
+
+                <div class="fc-mutter">
+                    <span class="mutter-speaker">🥒 虚無ちくわ監督：</span>
+                    <span>「日本一になったちく…優勝旗より今すぐおでん鍋で14時間ふやけて爆睡したいちく…」</span>
+                </div>
+
+                <div id="passcode-slot"></div>
+
+                <div class="fc-cmd-box two-col" style="margin-top:14px;">
+                    <button type="button" class="fc-cmd-btn" onclick="jumpToPlay()">◀ 試合・演習を見直す</button>
+                    <button type="button" class="fc-cmd-btn primary" onclick="restartTitle()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>

@@ -1,0 +1,597 @@
+/* ============================================================================
+   LEGO PIXEL WORLD UI (lego-pixel-world.css) v1.0
+   SFC 16-bit オーバーワールド × 濃紺×二重金枠RPGパネル共通エンジン
+   ============================================================================ */
+
+*, *::before, *::after {
+    font-variant-ligatures: none !important;
+    font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
+:root {
+    --lpw-navy: #0B1430;
+    --lpw-navy-deep: #060B1C;
+    --lpw-navy-top: #132352;
+    --lpw-gold: #FACC15;
+    --lpw-gold-soft: rgba(250, 204, 21, 0.38);
+    --lpw-cyan: #22D3EE;
+    --lpw-purple: #C084FC;
+    --lpw-pink: #EC4899;
+    --lpw-orange-a: #FBBF24;
+    --lpw-orange-b: #F97316;
+    --lpw-font-main: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Yu Gothic', sans-serif;
+    --lpw-font-mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+
+/* 1. 上部ワールド / ステージ切替ピルタブ */
+.lpw-world-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.lpw-wtab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px 10px;
+    background: linear-gradient(180deg, #101D42 0%, #09122B 100%);
+    color: #CBD5E1;
+    border: 1.5px solid rgba(56, 189, 248, 0.35);
+    border-radius: 11px;
+    font-family: var(--lpw-font-main);
+    font-size: 0.84rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.lpw-wtab:hover {
+    border-color: var(--lpw-cyan);
+    color: #FFFFFF;
+}
+
+.lpw-wtab.active {
+    background: linear-gradient(180deg, #182E66 0%, #0E1B42 100%);
+    color: #FFFFFF;
+    border-color: var(--lpw-gold);
+    box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.35), 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.lpw-wtab::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.22);
+}
+
+.lpw-wtab.active::after {
+    background: linear-gradient(90deg, var(--lpw-cyan), var(--lpw-gold));
+}
+
+.lpw-wtab-badge {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.85);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.lpw-wtab.active .lpw-wtab-badge {
+    color: #FEF08A;
+    border-color: rgba(250, 204, 21, 0.65);
+}
+
+/* 2. 2カラム SFC RPG オーバーワールドレイアウト */
+.lpw-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.48fr) minmax(295px, 0.95fr);
+    gap: 14px;
+    align-items: start;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.lpw-shell.is-balanced {
+    grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+}
+
+@media (max-width: 940px) {
+    .lpw-shell,
+    .lpw-shell.is-balanced {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* 3. 左カラム：16-bitマップキャンバス＋下部SFCステータスHUD */
+.lpw-map-stage {
+    min-width: 0;
+    background: linear-gradient(180deg, #0D1736 0%, #070C1D 100%);
+    border: 2px solid rgba(56, 189, 248, 0.4);
+    border-radius: 16px;
+    padding: 10px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.52);
+    box-sizing: border-box;
+}
+
+.lpw-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #061224;
+}
+
+.lpw-canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+/* 下部 SFC 青ステータスHUDバー */
+.lpw-bottom-hud {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 9px;
+    align-items: stretch;
+}
+
+.lpw-hud-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    background: linear-gradient(180deg, #16317A 0%, #0D1E52 100%);
+    border: 2px solid #E2E8F0;
+    border-radius: 10px;
+    padding: 7px 12px;
+    box-shadow: inset 0 0 0 2px #060D24;
+    color: #F8FAFC;
+    min-width: 0;
+}
+
+.lpw-hud-world {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.lpw-hud-wname {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #FEF08A;
+    letter-spacing: 0.04em;
+}
+
+.lpw-hud-star {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #F472B6;
+}
+
+.lpw-hud-meter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.lpw-hud-diamonds {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.82rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    color: #22D3EE;
+}
+
+.lpw-hud-score {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: #FFFFFF;
+}
+
+.lpw-hud-right-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    font-family: var(--lpw-font-mono);
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.lpw-hud-coin {
+    color: #FACC15;
+}
+
+.lpw-hud-sub {
+    color: #7DD3FC;
+    font-size: 0.74rem;
+}
+
+.lpw-hud-slots {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+}
+
+.lpw-hud-slot {
+    min-width: 48px;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #16317A 0%, #0D1E52 100%);
+    border: 2px solid #E2E8F0;
+    border-radius: 10px;
+    box-shadow: inset 0 0 0 2px #060D24;
+    color: #7DD3FC;
+    font-family: var(--lpw-font-mono);
+    font-size: 0.72rem;
+    font-weight: 900;
+    line-height: 1.15;
+    padding: 3px 6px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.lpw-hud-slot.lit {
+    border-color: #FACC15;
+    color: #FEF08A;
+}
+
+@media (max-width: 580px) {
+    .lpw-bottom-hud {
+        grid-template-columns: 1fr;
+    }
+    .lpw-hud-slots {
+        justify-content: flex-end;
+    }
+}
+
+/* 4. 右カラム：SFC濃紺×二重金枠カード3段構成 */
+.lpw-side-col {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.lpw-sfc-card {
+    background: linear-gradient(180deg, var(--lpw-navy-top) 0%, var(--lpw-navy) 55%, var(--lpw-navy-deep) 100%);
+    border: 2px solid var(--lpw-gold);
+    border-radius: 14px;
+    padding: 12px 14px;
+    color: #F8FAFC;
+    box-shadow:
+        inset 0 0 0 2px #050914,
+        inset 0 0 0 3.5px var(--lpw-gold-soft),
+        0 10px 24px rgba(0, 0, 0, 0.55);
+    box-sizing: border-box;
+}
+
+.lpw-quest-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 9px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.lpw-quest-label {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #7DD3FC;
+    letter-spacing: 0.04em;
+}
+
+.lpw-reward-pill {
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    color: #FEF08A;
+    white-space: nowrap;
+}
+
+.lpw-quest-hero {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-bottom: 9px;
+}
+
+.lpw-quest-icon-box {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    border: 2px solid #38BDF8;
+    background: radial-gradient(circle at 50% 45%, #163C4D 0%, #071327 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.lpw-quest-icon-box canvas {
+    image-rendering: pixelated;
+    display: block;
+}
+
+.lpw-quest-info {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lpw-quest-tag {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.2);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #FDE68A;
+    margin-bottom: 3px;
+}
+
+.lpw-quest-title {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: #FFFFFF;
+    line-height: 1.3;
+    word-break: break-word;
+}
+
+.lpw-quest-sub {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #93C5FD;
+    margin-top: 2px;
+}
+
+.lpw-quest-point {
+    background: rgba(6, 11, 28, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-left: 3.5px solid #F43F5E;
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: #E2E8F0;
+    margin-bottom: 10px;
+}
+
+/* 特大オレンジ金グラデ出撃ボタン（scale禁止・box-shadow脈動のみ） */
+.lpw-launch-btn {
+    width: 100%;
+    border: 2px solid #FEF08A;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: linear-gradient(180deg, var(--lpw-orange-a) 0%, var(--lpw-orange-b) 100%);
+    color: #1A0900;
+    font-family: var(--lpw-font-main);
+    font-size: 0.98rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #9A3412, 0 0 18px rgba(251, 191, 36, 0.35);
+    transition: filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lpw-launch-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    box-shadow: 0 5px 0 #9A3412, 0 0 24px rgba(250, 204, 21, 0.65);
+}
+
+.lpw-launch-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 3px 0 #9A3412;
+}
+
+.lpw-launch-btn:disabled {
+    background: #334155;
+    color: #94A3B8;
+    border-color: #475569;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.lpw-launch-btn.is-pulse {
+    animation: lpwGlowPulse 1.8s infinite;
+}
+
+@keyframes lpwGlowPulse {
+    0%, 100% { box-shadow: 0 5px 0 #9A3412, 0 0 14px rgba(250, 204, 21, 0.45); }
+    50% { box-shadow: 0 5px 0 #9A3412, 0 0 28px rgba(250, 204, 21, 0.92); }
+}
+
+/* ② 冒険メッセージカード */
+.lpw-msg-card {
+    background: linear-gradient(180deg, #101D45 0%, #070E24 100%);
+    border: 2px solid var(--lpw-gold);
+    border-radius: 13px;
+    padding: 10px 13px;
+    box-shadow:
+        inset 0 0 0 2px #050914,
+        inset 0 0 0 3px rgba(250, 204, 21, 0.3),
+        0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.lpw-msg-head {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #7DD3FC;
+    margin-bottom: 4px;
+}
+
+.lpw-msg-body {
+    font-size: 0.84rem;
+    font-weight: 800;
+    line-height: 1.5;
+    color: #FEFCE8;
+}
+
+/* ③ インライン相棒カード（右下ではなくパネル内埋め込み） */
+.lpw-partner-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(180deg, #1A1444 0%, #0D0B28 100%);
+    border: 2px solid var(--lpw-purple);
+    border-radius: 13px;
+    padding: 9px 12px;
+    box-shadow:
+        inset 0 0 0 2px #050914,
+        inset 0 0 0 3px rgba(250, 204, 21, 0.34),
+        0 8px 20px rgba(0, 0, 0, 0.48);
+}
+
+.lpw-partner-lcd {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    border: 2px solid #FACC15;
+    background:
+        linear-gradient(rgba(16, 185, 129, 0.1) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.1) 1px, transparent 1px),
+        radial-gradient(circle at 50% 45%, #163C32 0%, #091B17 100%);
+    background-size: 6px 6px, 6px 6px, 100% 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.lpw-partner-lcd canvas {
+    image-rendering: pixelated;
+    display: block;
+}
+
+.lpw-partner-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.lpw-partner-name {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #FEF08A;
+    line-height: 1.25;
+}
+
+.lpw-partner-sub {
+    font-family: var(--lpw-font-mono);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #F9A8D4;
+    margin-top: 2px;
+}
+
+.lpw-pet-btn {
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #EC4899, #DB2777);
+    color: #FFFFFF;
+    border: 1.5px solid #FBCFE8;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-family: var(--lpw-font-main);
+    font-size: 0.78rem;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(236, 72, 153, 0.38);
+}
+
+.lpw-pet-btn:hover {
+    filter: brightness(1.1);
+}
+
+/* 5. あいことばBOX・クリア画面用のSFC二重金枠＋朱肉ハンコ強化 */
+.lpw-sfc-clear-box {
+    background: linear-gradient(180deg, #132352 0%, #09112A 100%) !important;
+    border: 2.5px solid #FACC15 !important;
+    border-radius: 14px !important;
+    box-shadow:
+        inset 0 0 0 2px #050914,
+        inset 0 0 0 3.5px rgba(250, 204, 21, 0.42),
+        0 10px 26px rgba(0, 0, 0, 0.52) !important;
+}
+
+.lpw-hanko-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    border: 2.5px solid #EF4444;
+    color: #EF4444;
+    background: rgba(239, 68, 68, 0.1);
+    font-family: 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+    font-weight: 900;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    text-align: center;
+    transform: rotate(-10deg);
+    flex-shrink: 0;
+    user-select: none;
+    box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.45);
+}
+
+.lpw-mini-tools-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 8px;
+}
+
+.lpw-mini-btn {
+    background: rgba(15, 29, 66, 0.9);
+    color: #E2E8F0;
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    border-radius: 9px;
+    padding: 6px 11px;
+    font-family: var(--lpw-font-main);
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lpw-mini-btn:hover {
+    border-color: #FACC15;
+    color: #FEF08A;
+    background: rgba(24, 46, 102, 0.95);
+}

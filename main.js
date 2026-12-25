@@ -54,6 +54,12 @@
             text: 'ある大会の決勝進出16チームについて、反則回数で3区分したクロス集計表で「Q1未満＝5」「Q3超え＝3」のとき、中央の「Q1以上Q3以下（計16）」に入る数はどれか。',
             opts: ['6', '8', '9', '11'],
             ans: 1,
+            guideHint: '同じ行の左・中央・右の3つのマスを足すと右端の合計「16」になるよ！引き算してみよう。',
+            elimReasons: {
+                '6': '5 + 6 + 3 = 14 になって合計16に2つ足りないよ！',
+                '9': '5 + 9 + 3 = 17 になって合計16を1つ超えちゃうよ！',
+                '11': 'Q1未満(5)だけ引いた数だよ。Q3超え(3)も忘れずに引こう！'
+            },
             exp: '行の合計が16なので 16 - 5 - 3 = 8。クロス集計表は縦横の合計関係から空欄を逆算できます。'
         },
         {
@@ -67,7 +73,19 @@
                 '外れ値の混入：両選手の全データを削除する'
             ],
             ans: 1,
-            exp: '全体の打数バランス（分母の偏り）で逆転が起きる現象です。背景条件で層別したクロス集計が必須です。'
+            guideHint: '「全体と条件別で結果が逆転する現象」の名前と、分母の偏りを見抜くための集計方法を選ぼう！',
+            elimReasons: {
+                '層別化による錯覚：単純集計だけで判断する': '逆だよ！単純集計だけを見ると逆転に騙されちゃうから、条件別に分けるのが正解！',
+                '丸め誤差による逆転：小数第4位まで丸めて見る': '桁の丸めではなく、分母（打数）の偏りによって起きる現象だよ。',
+                '外れ値の混入：両選手の全データを削除する': '全データを消したら分析できなくなっちゃうよ！'
+            },
+            exp: '全体の打数バランス（分母の偏り）で逆転が起きる現象です。背景条件で層別したクロス集計が必須です。',
+            miniLab: { type: 'simpson' },
+            conceptCard: {
+                img: './card_simpson.jpg',
+                title: '⚾ 1コマ図解：全体と条件別で順位が逆転！',
+                caption: '1枚の大きなボード（全体）ではピンク勝ちでも、条件で2つに分けると両方ともシアン勝ち！分母の偏りを見抜こう！'
+            }
         },
         {
             id: 3,
@@ -80,6 +98,12 @@
                 '観測データ数を減らすほど、現実との一致度は必ず高くなっていく'
             ],
             ans: 2,
+            guideHint: '現実のすべてを完璧に入れることは可能かな？「単純化するから何が起きるか」を考えよう！',
+            elimReasons: {
+                '関係のない細部まで100%完全に再現すべきであり誤差は許されない': '細部まで全部入れると複雑すぎて使えないし、誤差をゼロにはできないよ。',
+                '現象の細部をすべて式に入れ、誤差が完全にゼロのモデルを作るべきだ': 'モデル化はあえて不要な要素を捨てる作業なので誤差ゼロは非現実的だよ。',
+                '観測データ数を減らすほど、現実との一致度は必ず高くなっていく': 'データ数を減らすと逆に偶然のブレが大きくなり一致しにくくなるよ。'
+            },
             exp: '進研模試定番の引っかけ！「単純化＝誤差ゼロ」ではなく、理解しやすい本質を抜き出す過程で必ず誤差が生じます。'
         },
         {
@@ -93,6 +117,12 @@
                 'r ＜ 30 のときヒットと判定する'
             ],
             ans: 0,
+            guideHint: '乱数 r は「0 から 1 の間」の数直線上に出るよ。幅が 0.30 になる区間はどれかな？',
+            elimReasons: {
+                'r ＞ 0.30 のときヒットにする': '0.30〜1.00 の幅は約0.70（70%）になっちゃうよ！打率が逆転してるよ。',
+                'r ＝ 0.30 のときだけヒットする': '連続する小数でぴったり0.30になる確率はほぼ0%だよ。',
+                'r ＜ 30 のときヒットと判定する': 'r は 0〜1 未満なので、30未満は100%ヒットになっちゃうよ！'
+            },
             exp: '0≦r＜1 の幅は1.0。区間 0≦r＜0.30 の幅がちょうど0.30なので確率30%を表せます。'
         },
         {
@@ -106,7 +136,18 @@
                 '結果を見た後に有意水準を自由に変えるべきだ'
             ],
             ans: 0,
-            exp: 'p値（1.97%）＜ 有意水準（5%）なので帰無仮説を棄却します。ただし「100%絶対」とは断定できません。'
+            guideHint: 'p値（1.97%）と有意水準（5%）の大小を比べよう。また「100%絶対」という言い切りは罠だよ！',
+            elimReasons: {
+                '5%未満のため、新バットは必ず100%向上する': '統計的検定で「必ず100%」とは絶対に断定できないよ（第1種の過誤の可能性あり）。',
+                '2%付近のため、帰無仮説を棄却できない結論': '1.97% は 5% より明確に小さいので「棄却する」側だよ！',
+                '結果を見た後に有意水準を自由に変えるべきだ': '有意水準は必ず検定前に決めるルール！後出し変更はNGだよ。'
+            },
+            exp: 'p値（1.97%）＜ 有意水準（5%）なので帰無仮説を棄却します。ただし「100%絶対」とは断定できません。',
+            conceptCard: {
+                img: './card_hyp_judge.svg',
+                title: '⚖️ 1コマ図解：p値 < 5% ならハンマーで棄却！',
+                caption: '帰無仮説のもとで「5%未満のレア事件」が起きたら「偶然とは言いにくい」と判断するよ！（でも100%絶対ではない）'
+            }
         },
         {
             id: 6,
@@ -119,9 +160,21 @@
                 '有意水準を30%へ引き上げて再判定すればよい'
             ],
             ans: 1,
-            exp: '「棄却できない」は「効果ゼロの証明」ではなく、「差があると言えるだけの強い証拠が足りなかった」という意味です。'
+            guideHint: '「有罪の証拠が足りなかった＝無罪の証明ではない」と同じ！言い過ぎの選択肢を外そう。',
+            elimReasons: {
+                '効果が絶対にゼロであると完全に証明された': '「棄却できない」は効果ゼロの完全証明にはならないよ！ここが最頻出ワナ。',
+                'データに誤りがあり必ず全てやり直す必要がある': '棄却できない＝データのミスとは限らないよ。',
+                '有意水準を30%へ引き上げて再判定すればよい': '結果を見てから有意水準を動かすのは統計のルール違反だよ！'
+            },
+            exp: '「棄却できない」は「効果ゼロの証明」ではなく、「差があると言えるだけの強い証拠が足りなかった」という意味です。',
+            conceptCard: {
+                img: './card_hyp_judge.svg',
+                title: '⚖️ 1コマ図解：p値 ≧ 5% は「証拠不足でハンマー保留」',
+                caption: '「棄却できない」＝「効果ゼロが証明された」ではないのが共通テスト最頻出ワナだよ！'
+            }
         }
     ];
+    window.LEGO_QUIZ_DATA = QUIZZES;
 
     // 虎の巻モーダル（全3タブ専用SVG図解付）
     const toraModal = window.LegoUI ? window.LegoUI.createToraModal({
@@ -131,7 +184,7 @@
         tabs: [
             {
                 label: '1. クロス集計',
-                html: `<svg viewBox="0 0 520 124" role="img" aria-label="単純集計とクロス集計の逆転図" style="width:100%;max-width:520px;height:auto;display:block;margin:4px auto 8px;background:#0B1224;border-radius:8px;">
+                html: `<div class="lego-concept-card" style="margin-top:0;margin-bottom:8px;"><img src="./card_simpson.jpg" alt="シンプソンのパラドックス" loading="lazy"><div class="lego-concept-meta"><h5>⚾ 1コマ攻略：全体と条件別で順位が逆転！</h5><p>分母の偏りに騙されず、背景条件で層別したクロス集計で判断しよう！</p></div></div><svg viewBox="0 0 520 124" role="img" aria-label="単純集計とクロス集計の逆転図" style="width:100%;max-width:520px;height:auto;display:block;margin:4px auto 8px;background:#0B1224;border-radius:8px;">
                     <text x="14" y="20" font-size="11.5" font-weight="900" fill="#FDE68A">単純集計（全体）→ A勝ち</text>
                     <text x="14" y="42" font-size="11" fill="#E2E8F0">選手A</text><rect x="60" y="30" width="150" height="14" rx="3" fill="#EF4444"/><text x="216" y="42" font-size="11" font-weight="800" fill="#FCA5A5">.300</text>
                     <text x="14" y="62" font-size="11" fill="#E2E8F0">選手B</text><rect x="60" y="50" width="130" height="14" rx="3" fill="#22D3EE"/><text x="196" y="62" font-size="11" font-weight="800" fill="#BAE6FD">.260</text>
@@ -876,91 +929,93 @@
     // ===== 4回表：共通テスト演習 専用インラインSVG図・表・グラフ生成 =====
     function buildQuizVisual(qid) {
         if (qid === 1) {
-            return `
-                <table class="data-tbl">
+            return `<div class="mock-vis-wrap">
+                <div class="mock-vis-cap">📋 表1 ＆ 図1：決勝進出16チームの区分別クロス集計・内訳帯グラフ</div>
+                <table class="mock-tbl">
                     <thead><tr><th>区分</th><th>Q1未満</th><th>Q1〜Q3</th><th>Q3超え</th><th>計</th></tr></thead>
                     <tbody>
-                        <tr><td><strong>決勝進出</strong></td><td>5</td><td class="cell-blank">※</td><td>3</td><td><strong>16</strong></td></tr>
+                        <tr><td><strong>決勝進出</strong></td><td>5</td><td class="q-blank" data-reveal="8" data-focus="1">［ ？ ］</td><td>3</td><td><strong>16</strong></td></tr>
                     </tbody>
                 </table>
-                <div style="text-align:right; font-size:0.7rem; color:#94A3B8; margin:-4px 0 6px;">（単位：チーム）</div>
-                <svg viewBox="0 0 560 72" role="img" aria-label="決勝進出16チームの内訳帯グラフ">
-                    <text x="12" y="18" font-size="12" font-weight="800" fill="#BAE6FD">内訳帯グラフ（全体 = 16 チーム）</text>
-                    <rect x="12" y="28" width="167.5" height="28" fill="#22D3EE" stroke="#FFFFFF" stroke-width="1.5"/>
-                    <text x="95" y="47" font-size="13" font-weight="900" fill="#03060C" text-anchor="middle">少: 5</text>
-                    <rect x="179.5" y="28" width="268" height="28" fill="#713F12" stroke="#FACC15" stroke-width="2" stroke-dasharray="5 3"/>
-                    <text x="313" y="47" font-size="14" font-weight="900" fill="#FEF08A" text-anchor="middle">中: ※</text>
-                    <rect x="447.5" y="28" width="100.5" height="28" fill="#F472B6" stroke="#FFFFFF" stroke-width="1.5"/>
-                    <text x="497" y="47" font-size="13" font-weight="900" fill="#03060C" text-anchor="middle">多: 3</text>
-                </svg>`;
+                <div class="mock-vis-svg-box" style="margin-top:6px;">
+                    <svg viewBox="0 0 560 72" role="img" aria-label="決勝進出16チームの内訳帯グラフ">
+                        <text x="12" y="18" font-size="12" font-weight="800" fill="#BAE6FD">内訳帯グラフ（全体 = 16 チーム）</text>
+                        <rect x="12" y="28" width="167.5" height="28" fill="#22D3EE" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <text x="95" y="47" font-size="13" font-weight="900" fill="#03060C" text-anchor="middle">少: 5</text>
+                        <rect x="179.5" y="28" width="268" height="28" fill="#713F12" stroke="#FACC15" stroke-width="2" stroke-dasharray="5 3"/>
+                        <text x="313" y="47" font-size="14" font-weight="900" fill="#FEF08A" text-anchor="middle">中: ※</text>
+                        <rect x="447.5" y="28" width="100.5" height="28" fill="#F472B6" stroke="#FFFFFF" stroke-width="1.5"/>
+                        <text x="497" y="47" font-size="13" font-weight="900" fill="#03060C" text-anchor="middle">多: 3</text>
+                    </svg>
+                </div>
+            </div>`;
         }
         if (qid === 2) {
-            return `
-                <svg viewBox="0 0 560 156" role="img" aria-label="単純集計とクロス集計の打率逆転グラフ">
-                    <text x="12" y="20" font-size="13" font-weight="900" fill="#FDE68A">【単純集計】全体打率</text>
-                    <text x="12" y="42" font-size="12" font-weight="700" fill="#E2E8F0">選手A (30/100)</text>
-                    <rect x="130" y="29" width="240" height="16" fill="#EF4444" rx="3"/><text x="378" y="42" font-size="12" font-weight="900" fill="#FCA5A5">.300</text>
-                    <text x="12" y="64" font-size="12" font-weight="700" fill="#E2E8F0">選手B (26/100)</text>
-                    <rect x="130" y="51" width="208" height="16" fill="#22D3EE" rx="3"/><text x="346" y="64" font-size="12" font-weight="900" fill="#BAE6FD">.260</text>
-
-                    <line x1="12" y1="78" x2="548" y2="78" stroke="#475569" stroke-dasharray="4 4"/>
-                    <text x="12" y="96" font-size="13" font-weight="900" fill="#86EFAC">【クロス集計】投手左右別 → 両方ともBが上！</text>
-                    <text x="12" y="118" font-size="12" font-weight="700" fill="#E2E8F0">対右 (A vs B)</text>
-                    <rect x="130" y="105" width="140" height="9" fill="#EF4444" rx="2"/><text x="276" y="114" font-size="11" fill="#FCA5A5">A .350</text>
-                    <rect x="130" y="116" width="160" height="9" fill="#22C55E" rx="2"/><text x="296" y="125" font-size="11" font-weight="900" fill="#86EFAC">B .400</text>
-
-                    <text x="12" y="144" font-size="12" font-weight="700" fill="#E2E8F0">対左 (A vs B)</text>
-                    <rect x="130" y="131" width="40" height="9" fill="#EF4444" rx="2"/><text x="176" y="140" font-size="11" fill="#FCA5A5">A .100</text>
-                    <rect x="130" y="142" width="90" height="9" fill="#22C55E" rx="2"/><text x="226" y="151" font-size="11" font-weight="900" fill="#86EFAC">B .225</text>
-
-                    <rect x="366" y="96" width="182" height="52" rx="8" fill="#1E293B" stroke="#FACC15" stroke-width="1.5"/>
-                    <text x="457" y="117" font-size="12" font-weight="900" fill="#FEF08A" text-anchor="middle">全体と条件別で</text>
-                    <text x="457" y="136" font-size="12" font-weight="900" fill="#FEF08A" text-anchor="middle">順位が逆転！</text>
-                </svg>`;
+            return `<div class="mock-vis-wrap" data-lab="simpson">
+                <div class="mock-vis-cap">📊 図2：単純集計とクロス集計の打率逆転グラフ</div>
+                <div class="mock-vis-svg-box">
+                    <svg viewBox="0 0 560 156" role="img" aria-label="単純集計とクロス集計の打率逆転グラフ">
+                        <text x="12" y="20" font-size="13" font-weight="900" fill="#FDE68A">【単純集計】全体打率</text>
+                        <text x="12" y="42" font-size="12" font-weight="700" fill="#E2E8F0">選手A (30/100)</text>
+                        <rect x="130" y="29" width="240" height="16" fill="#EF4444" rx="3"/><text x="378" y="42" font-size="12" font-weight="900" fill="#FCA5A5">.300</text>
+                        <text x="12" y="64" font-size="12" font-weight="700" fill="#E2E8F0">選手B (26/100)</text>
+                        <rect x="130" y="51" width="208" height="16" fill="#22D3EE" rx="3"/><text x="346" y="64" font-size="12" font-weight="900" fill="#BAE6FD">.260</text>
+                        <line x1="12" y1="78" x2="548" y2="78" stroke="#475569" stroke-dasharray="4 4"/>
+                        <text x="12" y="96" font-size="13" font-weight="900" fill="#86EFAC">【クロス集計】投手左右別 → 両方ともBが上！</text>
+                        <text x="12" y="118" font-size="12" font-weight="700" fill="#E2E8F0">対右 (A vs B)</text>
+                        <rect x="130" y="105" width="140" height="9" fill="#EF4444" rx="2"/><text x="276" y="114" font-size="11" fill="#FCA5A5">A .350</text>
+                        <rect x="130" y="116" width="160" height="9" fill="#22C55E" rx="2"/><text x="296" y="125" font-size="11" font-weight="900" fill="#86EFAC">B .400</text>
+                        <text x="12" y="144" font-size="12" font-weight="700" fill="#E2E8F0">対左 (A vs B)</text>
+                        <rect x="130" y="131" width="40" height="9" fill="#EF4444" rx="2"/><text x="176" y="140" font-size="11" fill="#FCA5A5">A .100</text>
+                        <rect x="130" y="142" width="90" height="9" fill="#22C55E" rx="2"/><text x="226" y="151" font-size="11" font-weight="900" fill="#86EFAC">B .225</text>
+                        <rect x="366" y="96" width="182" height="52" rx="8" fill="#1E293B" stroke="#FACC15" stroke-width="1.5" data-focus="1"/>
+                        <text x="457" y="117" font-size="12" font-weight="900" fill="#FEF08A" text-anchor="middle">全体と条件別で</text>
+                        <text x="457" y="136" font-size="12" font-weight="900" fill="#FEF08A" text-anchor="middle">順位が逆転！</text>
+                    </svg>
+                </div>
+            </div>`;
         }
         if (qid === 3) {
-            return `
+            return `<div class="mock-vis-wrap">
+                <div class="mock-vis-cap">📊 図3：モデル化とシミュレーションのプロセス図</div>
+                <div class="mock-vis-svg-box">
                 <svg viewBox="0 0 560 120" role="img" aria-label="モデル化とシミュレーションのプロセス図">
                     <rect x="14" y="20" width="136" height="54" rx="10" fill="#1E293B" stroke="#22D3EE" stroke-width="2"/>
                     <text x="82" y="43" font-size="12" font-weight="900" fill="#FFFFFF" text-anchor="middle">現実の現象</text>
                     <text x="82" y="61" font-size="11" fill="#94A3B8" text-anchor="middle">複雑・要因が多数</text>
-
                     <line x1="154" y1="47" x2="206" y2="47" stroke="#FACC15" stroke-width="3"/>
                     <polygon points="204,41 216,47 204,53" fill="#FACC15"/>
                     <text x="184" y="37" font-size="11" font-weight="900" fill="#FDE68A" text-anchor="middle">単純化</text>
-
-                    <rect x="218" y="20" width="124" height="54" rx="10" fill="#0A145A" stroke="#FACC15" stroke-width="2"/>
+                    <rect x="218" y="20" width="124" height="54" rx="10" fill="#0A145A" stroke="#FACC15" stroke-width="2" data-focus="1"/>
                     <text x="280" y="43" font-size="12" font-weight="900" fill="#FDE68A" text-anchor="middle">モデル</text>
                     <text x="280" y="61" font-size="11" fill="#BAE6FD" text-anchor="middle">本質だけ抽出</text>
-
                     <line x1="346" y1="47" x2="398" y2="47" stroke="#22C55E" stroke-width="3"/>
                     <polygon points="396,41 408,47 396,53" fill="#22C55E"/>
                     <text x="376" y="37" font-size="11" font-weight="900" fill="#86EFAC" text-anchor="middle">実行</text>
-
                     <rect x="410" y="20" width="136" height="54" rx="10" fill="#052E16" stroke="#22C55E" stroke-width="2"/>
                     <text x="478" y="43" font-size="12" font-weight="900" fill="#86EFAC" text-anchor="middle">結果</text>
                     <text x="478" y="61" font-size="11" fill="#CBD5E1" text-anchor="middle">予測・傾向分析</text>
-
                     <path d="M 478 78 L 478 102 L 82 102 L 82 78" fill="none" stroke="#F472B6" stroke-width="2" stroke-dasharray="6 4"/>
                     <polygon points="76,84 82,74 88,84" fill="#F472B6"/>
                     <text x="280" y="115" font-size="11" font-weight="900" fill="#F9A8D4" text-anchor="middle">現実との比較・誤差の検証（必ず誤差は生じうる）</text>
-                </svg>`;
+                </svg></div></div>`;
         }
         if (qid === 4) {
-            return `
+            return `<div class="mock-vis-wrap">
+                <div class="mock-vis-cap">📊 図4：一様乱数 r（0以上1未満）と打率0.30の対応図</div>
+                <div class="mock-vis-svg-box">
                 <svg viewBox="0 0 560 98" role="img" aria-label="一様乱数0以上1未満の数直線対応図">
                     <text x="16" y="20" font-size="12" font-weight="900" fill="#BAE6FD">一様乱数 r の数直線（全体幅 = 1.00）</text>
-                    <rect x="28" y="34" width="150" height="30" fill="#16A34A" stroke="#FFFFFF" stroke-width="2"/>
+                    <rect x="28" y="34" width="150" height="30" fill="#16A34A" stroke="#FFFFFF" stroke-width="2" data-focus="1"/>
                     <text x="103" y="54" font-size="12" font-weight="900" fill="#FFFFFF" text-anchor="middle">ヒット (幅 0.30)</text>
                     <rect x="178" y="34" width="350" height="30" fill="#334155" stroke="#FFFFFF" stroke-width="2"/>
                     <text x="353" y="54" font-size="12" font-weight="900" fill="#E2E8F0" text-anchor="middle">アウト (幅 0.70)</text>
-
                     <text x="28" y="82" font-size="12" font-weight="800" fill="#FACC15" text-anchor="middle">0.00</text>
                     <text x="178" y="82" font-size="12" font-weight="900" fill="#86EFAC" text-anchor="middle">0.30</text>
                     <text x="528" y="82" font-size="12" font-weight="800" fill="#CBD5E1" text-anchor="middle">1.00(未満)</text>
                     <line x1="118" y1="22" x2="118" y2="33" stroke="#FEF08A" stroke-width="2"/>
                     <text x="118" y="18" font-size="11" font-weight="900" fill="#FEF08A" text-anchor="middle">例 r=0.18</text>
-                </svg>`;
+                </svg></div></div>`;
         }
         // Q5 & Q6: 二項分布 Binom(10, 0.25) ヒストグラム
         const kObs = qid === 5 ? 6 : 4;
@@ -975,16 +1030,18 @@
                     ${pct >= 0.3 ? `<text x="${x + 18}" y="${(y - 3).toFixed(1)}" font-size="9.5" font-weight="700" fill="#E2E8F0" text-anchor="middle">${pct.toFixed(1)}</text>` : ''}`;
         }).join('');
         const wallX = 36 + kObs * 46;
-        return `
+        return `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📊 図${qid}：二項分布 Binom(10, 0.25) の p値・棄却域ヒストグラム</div>
+            <div class="mock-vis-svg-box">
             <svg viewBox="0 0 560 144" role="img" aria-label="二項分布Binom(10,0.25)のp値グラフ">
                 <text x="36" y="18" font-size="12" font-weight="900" fill="#BAE6FD">帰無仮説 H0: p = 0.25 での安打数分布（n = 10）</text>
                 <line x1="36" y1="28" x2="36" y2="114" stroke="#475569" stroke-width="1.5"/>
                 <line x1="36" y1="114" x2="546" y2="114" stroke="#475569" stroke-width="1.5"/>
                 ${bars}
-                <line x1="${wallX}" y1="26" x2="${wallX}" y2="114" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3"/>
+                <line x1="${wallX}" y1="26" x2="${wallX}" y2="114" stroke="#FACC15" stroke-width="2" stroke-dasharray="4 3" data-focus="1"/>
                 <rect x="292" y="24" width="252" height="24" rx="6" fill="#450A0A" stroke="#FACC15" stroke-width="1.5"/>
                 <text x="418" y="40" font-size="11" font-weight="900" fill="#FEF08A" text-anchor="middle">${pLabel}</text>
-            </svg>`;
+            </svg></div></div>`;
     }
 
     // ===== 4回表：共通テスト演習（均等分散シャッフル＋消去法✂️） =====
